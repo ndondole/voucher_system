@@ -1,0 +1,204 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.container {
+    max-width: 100%;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+    color: white;
+}
+
+h1 {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.upload-section {
+    background: white;
+    border-radius: 16px;
+    padding: 30px 20px;
+    text-align: center;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.upload-btn {
+    display: inline-block;
+    background: #667eea;
+    color: white;
+    padding: 16px 32px;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 44px;
+    min-width: 200px;
+    transition: all 0.3s ease;
+}
+
+.upload-btn:active {
+    transform: scale(0.95);
+    background: #5568d3;
+}
+
+.file-hint {
+    margin-top: 12px;
+    color: #666;
+    font-size: 14px;
+}
+
+.display-area {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    min-height: 300px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.placeholder {
+    text-align: center;
+    color: #999;
+    padding: 40px 20px;
+    font-size: 16px;
+}
+
+.data-item {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    font-size: 16px;
+}
+
+.data-label {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 4px;
+}
+
+.data-value {
+    color: #666;
+}
+
+.error {
+    background: #fee;
+    color: #c33;
+    padding: 16px;
+    border-radius: 8px;
+    margin: 10px 0;
+}
+
+/* iPhone 13 specific adjustments */
+@media screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) {
+    .container {
+        padding: 20px;
+    }
+    
+    h1 {
+        font-size: 22px;
+    }
+    
+    .upload-btn {
+        font-size: 16px;
+        padding: 14px 24px;
+    }
+}
+
+/* General mobile adjustments */
+@media (max-width: 480px) {
+    .container {
+        padding: 15px;
+    }
+    
+    h1 {
+        font-size: 20px;
+    }
+    
+    .upload-section {
+        padding: 25px 15px;
+    }
+    
+    .upload-btn {
+        font-size: 16px;
+        padding: 14px 24px;
+        min-width: 180px;
+    }
+    
+    .display-area {
+        min-height: 250px;
+        padding: 15px;
+    }
+}
+
+/* Loading animation */
+.loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    border-top-color: #fff;
+    animation: spin 1s ease-in-out infinite;
+    margin-right: 8px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Success and info messages */
+.success {
+    background: #d4edda;
+    color: #155724;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 10px 0;
+    border: 1px solid #c3e6cb;
+}
+
+.info {
+    background: #d1ecf1;
+    color: #0c5460;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 10px 0;
+    border: 1px solid #bee5eb;
+}
+
+/* Scrollable display area */
+.display-area {
+    overflow-y: auto;
+    max-height: 70vh;
+}
+
+/* Status indicators */
+.status-valid {
+    background-color: #d4edda;
+    color: #155724;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status-used {
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+}

@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    
+    <!-- Universal Device Support -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ndondole">
+    <meta name="theme-color" content="#000000">
+    
+    <!-- PWA Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-startup-image" href="assets/icon-512.png">
+    
+    <title>Ndondole Voucher Tracking System</title>
+    
+    <style>
+        :root {
+            --gold: #FFD700;
+            --dark-gold: #DAA520;
+            --light-gold: #FFF4B0;
+            --black: #000000;
+            --dark-bg: #0a0a0a;
+            --card-bg: #1a1a1a;
+            --card-hover: #252525;
+            --green: #00ff88;
+            --green-glow: #00ff8844;
+            --red: #ff3333;
+            --red-glow: #ff333344;
+            --text-light: #ffffff;
+            --text-dim: #999999;
+            --border: #333333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, var(--black) 0%, var(--dark-bg) 50%, var(--black) 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Background Pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(255, 215, 0, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 215, 0, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Responsive Container Padding */
+        @media (min-width: 768px) {
+            .container {
+                padding: 40px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                padding: 60px 40px;
+            }
+        }
+
+        /* Animated Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+        }
+
+        .animated-title {
+            font-size: clamp(28px, 8vw, 48px);
+            font-weight: 800;
+            letter-spacing: clamp(2px, 1vw, 6px);
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .letter {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 50%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: letterReveal 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+            opacity: 0;
+            transform: translateY(-20px) rotateX(90deg);
+        }
+
+        .letter:nth-child(1) { animation-delay: 0.1s; }
+        .letter:nth-child(2) { animation-delay: 0.2s; }
+        .letter:nth-child(3) { animation-delay: 0.3s; }
+        .letter:nth-child(4) { animation-delay: 0.4s; }
+        .letter:nth-child(5) { animation-delay: 0.5s; }
+        .letter:nth-child(6) { animation-delay: 0.6s; }
+        .letter:nth-child(7) { animation-delay: 0.7s; }
+        .letter:nth-child(8) { animation-delay: 0.8s; }
+
+        @keyframes letterReveal {
+            to {
+                opacity: 1;
+                transform: translateY(0) rotateX(0);
+            }
+        }
+
+        .subtitle {
+            color: var(--gold);
+            font-size: clamp(12px, 2.5vw, 16px);
+            font-weight: 500;
+            letter-spacing: clamp(1px, 0.5vw, 3px);
+            text-transform: uppercase;
+            opacity: 0;
+            animation: fadeInUp 0.6s ease-out 1s forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Statistics Dashboard */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        @media (min-width: 768px) {
+            .stats-container {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 20px;
+            }
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 2px solid var(--gold);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(255, 215, 0, 0.2);
+            border-color: var(--light-gold);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            opacity: 0.1;
+            transition: left 0.5s ease;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card.available {
+            border-color: var(--green);
+            box-shadow: 0 0 20px var(--green-glow);
+        }
+
+        .stat-card.available:hover {
+            box-shadow: 0 12px 40px var(--green-glow);
+        }
+
+        .stat-card.used {
+            border-color: var(--red);
+            box-shadow: 0 0 20px var(--red-glow);
+        }
+
+        .stat-card.used:hover {
+            box-shadow: 0 12px 40px var(--red-glow);
+        }
+
+        .stat-icon {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-size: clamp(24px, 5vw, 36px);
+            font-weight: 800;
+            color: var(--gold);
+            margin-bottom: 8px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-card.available .stat-value {
+            color: var(--green);
+        }
+
+        .stat-card.used .stat-value {
+            color: var(--red);
+        }
+
+        .stat-label {
+            font-size: clamp(10px, 2vw, 12px);
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        /* Upload Section */
+        .upload-section {
+            background: var(--card-bg);
+            border: 2px dashed var(--gold);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            margin-bottom: 32px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .upload-section:hover {
+            border-color: var(--light-gold);
+            background: rgba(26, 26, 26, 0.8);
+            transform: translateY(-3px);
+        }
+
+        .upload-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+            color: var(--black);
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: clamp(14px, 3vw, 18px);
+            font-weight: 700;
+            cursor: pointer;
+            min-height: 52px;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(255, 215, 0, 0.3);
+            width: 100%;
+            max-width: 300px;
+            justify-content: center;
+            margin: 0 auto 16px;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(255, 215, 0, 0.5);
+        }
+
+        .upload-btn:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .file-hint {
+            margin: 12px 0;
+            color: var(--text-dim);
+            font-size: clamp(12px, 2.5vw, 14px);
+        }
+
+        .device-info {
+            font-size: clamp(10px, 2vw, 12px);
+            color: var(--gold);
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        /* Controls Section */
+        .controls {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            background: var(--dark-bg);
+            color: var(--text-light);
+            font-size: 16px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            background: var(--dark-bg);
+            color: var(--text-dim);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 100px;
+            max-width: 150px;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .filter-btn.active {
+            background: var(--gold);
+            color: var(--black);
+            border-color: var(--gold);
+        }
+
+        /* Voucher Grid */
+        .voucher-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+            min-height: 200px;
+        }
+
+        @media (min-width: 768px) {
+            .voucher-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 20px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .voucher-grid {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            }
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            color: var(--text-dim);
+            text-align: center;
+        }
+
+        .empty-state svg {
+            margin-bottom: 20px;
+            opacity: 0.3;
+            color: var(--gold);
+        }
+
+        .empty-state p {
+            margin: 8px 0;
+            font-size: clamp(14px, 3vw, 18px);
+        }
+
+        .empty-state .hint {
+            font-size: clamp(12px, 2.5vw, 14px);
+            opacity: 0.6;
+        }
+
+        /* Voucher Card */
+        .voucher-card {
+            background: var(--card-bg);
+            border: 2px solid var(--green);
+            border-radius: 12px;
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px var(--green-glow);
+            animation: voucherAppear 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+            opacity: 0;
+            transform: scale(0.8) rotateY(90deg);
+        }
+
+        @keyframes voucherAppear {
+            to {
+                opacity: 1;
+                transform: scale(1) rotateY(0);
+            }
+        }
+
+        .voucher-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 30px var(--green-glow);
+        }
+
+        .voucher-card.available {
+            border-color: var(--green);
+            box-shadow: 0 0 20px var(--green-glow);
+        }
+
+        .voucher-card.available:hover {
+            box-shadow: 0 10px 30px var(--green-glow);
+        }
+
+        .voucher-card.used {
+            border-color: var(--red);
+            box-shadow: 0 0 20px var(--red-glow);
+            opacity: 0.7;
+        }
+
+        .voucher-card.used:hover {
+            opacity: 0.9;
+            box-shadow: 0 10px 30px var(--red-glow);
+        }
+
+        .voucher-code {
+            font-size: clamp(12px, 2.5vw, 14px);
+            font-weight: 700;
+            word-break: break-all;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        .voucher-status {
+            font-size: clamp(9px, 2vw, 11px);
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        .voucher-status.available {
+            background: var(--green-glow);
+            color: var(--green);
+        }
+
+        .voucher-status.used {
+            background: var(--red-glow);
+            color: var(--red);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: clamp(14px, 2.5vw, 16px);
+            min-width: 140px;
+            justify-content: center;
+        }
+
+        .export-btn {
+            background: linear-gradient(135deg, var(--green) 0%, #00cc66 100%);
+            color: var(--black);
+            box-shadow: 0 4px 20px var(--green-glow);
+        }
+
+        .export-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px var(--green-glow);
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, var(--red) 0%, #cc2222 100%);
+            color: white;
+            box-shadow: 0 4px 20px var(--red-glow);
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px var(--red-glow);
+        }
+
+        .clean-btn {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: white;
+            box-shadow: 0 4px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        .clean-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(255, 107, 53, 0.6);
+        }
+
+        .action-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+            transform: none !important;
+        }
+
+        .action-btn:disabled:hover {
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-dim);
+            font-size: clamp(12px, 2vw, 14px);
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 215, 0, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--gold);
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Messages */
+        .message {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .message.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .message.success {
+            background: var(--green);
+            color: var(--black);
+            box-shadow: 0 8px 32px var(--green-glow);
+        }
+
+        .message.error {
+            background: var(--red);
+            color: white;
+            box-shadow: 0 8px 32px var(--red-glow);
+        }
+
+        .message.info {
+            background: var(--gold);
+            color: var(--black);
+            box-shadow: 0 8px 32px rgba(255, 215, 0, 0.3);
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header {
+                margin-bottom: 30px;
+            }
+            
+            .stats-container {
+                gap: 12px;
+                margin-bottom: 24px;
+            }
+            
+            .stat-card {
+                padding: 16px 12px;
+            }
+            
+            .upload-section {
+                padding: 25px 15px;
+                margin-bottom: 24px;
+            }
+            
+            .voucher-grid {
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+                gap: 12px;
+            }
+            
+            .voucher-card {
+                padding: 14px 10px;
+            }
+            
+            .action-buttons {
+                gap: 12px;
+            }
+            
+            .action-btn {
+                padding: 12px 20px;
+                min-width: 120px;
+            }
+            
+            .filter-buttons {
+                gap: 8px;
+            }
+            
+            .filter-btn {
+                padding: 8px 16px;
+                min-width: 80px;
+                font-size: 14px;
+            }
+        }
+
+        /* Tablet Adjustments */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .voucher-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .filter-buttons {
+                justify-content: center;
+            }
+        }
+
+        /* Desktop Adjustments */
+        @media (min-width: 1024px) {
+            .voucher-grid {
+                grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            }
+            
+            .filter-buttons {
+                justify-content: center;
+            }
+            
+            .action-buttons {
+                justify-content: center;
+            }
+        }
+    </style>
+    
+    <!-- PDF.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Animated Header -->
+        <header class="header">
+            <h1 class="animated-title">
+                <span class="letter">N</span>
+                <span class="letter">D</span>
+                <span class="letter">O</span>
+                <span class="letter">N</span>
+                <span class="letter">D</span>
+                <span class="letter">O</span>
+                <span class="letter">L</span>
+                <span class="letter">E</span>
+            </h1>
+            <p class="subtitle">Voucher Tracking System</p>
+        </header>
+        
+        <!-- Statistics Dashboard -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div class="stat-value" id="totalImported">0</div>
+                <div class="stat-label">Total Imported</div>
+            </div>
+            <div class="stat-card available">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value" id="totalAvailable">0</div>
+                <div class="stat-label">Available</div>
+            </div>
+            <div class="stat-card used">
+                <div class="stat-icon">🔒</div>
+                <div class="stat-value" id="totalUsed">0</div>
+                <div class="stat-label">Used</div>
+            </div>
+        </div>
+        
+        <!-- File Upload Section -->
+        <div class="upload-section">
+            <label for="fileInput" class="upload-btn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span>Import Vouchers</span>
+                <input type="file" id="fileInput" accept=".pdf,.txt,.csv" hidden>
+            </label>
+            <p class="file-hint">Supports PDF, TXT, CSV files</p>
+            <p class="device-info" id="deviceInfo"></p>
+        </div>
+        
+        <!-- Search and Filter -->
+        <div class="controls" id="controls" style="display:none;">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search voucher code...">
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="available">Available</button>
+                <button class="filter-btn" data-filter="used">Used</button>
+            </div>
+        </div>
+        
+        <!-- Voucher Grid -->
+        <div id="voucherGrid" class="voucher-grid">
+            <div class="empty-state">
+                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="9" y1="15" x2="15" y2="15"></line>
+                </svg>
+                <p>No vouchers loaded</p>
+                <p class="hint">Upload a file to begin tracking</p>
+            </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="action-buttons" id="actionButtons" style="display:none;">
+            <button id="exportBtn" class="action-btn export-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Export Report
+            </button>
+            <button id="cleanUsedBtn" class="action-btn clean-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18"></path>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+                Clean Used
+            </button>
+            <button id="resetBtn" class="action-btn reset-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="1 4 1 10 7 10"></polyline>
+                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                </svg>
+                Reset All
+            </button>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Accessible on all devices • Powered by GitHub Pages</p>
+    </footer>
+    
+    <script>
+        // Configure PDF.js worker
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        class UniversalVoucherTracker {
+            constructor() {
+                this.vouchers = this.loadVouchers();
+                this.currentFilter = 'all';
+                this.setupEventListeners();
+                this.updateStats();
+                this.updateButtonStates();
+                this.detectDevice();
+                this.showMessage('Welcome to Ndondole Voucher Tracking!', 'success');
+            }
+            
+            // Load vouchers from localStorage
+            loadVouchers() {
+                try {
+                    const data = localStorage.getItem('vouchers');
+                    if (!data) return [];
+                    
+                    let parsedData = JSON.parse(data);
+                    
+                    // Validate loaded data structure
+                    if (!Array.isArray(parsedData)) {
+                        console.warn('Invalid voucher data format, resetting to empty array');
+                        return [];
+                    }
+                    
+                    // Filter and validate each voucher
+                    const validVouchers = [];
+                    let invalidCount = 0;
+                    
+                    for (const voucher of parsedData) {
+                        if (this.validateVoucher(voucher)) {
+                            // Ensure required fields exist
+                            if (!voucher.id) voucher.id = this.generateId();
+                            if (!voucher.status) voucher.status = 'available';
+                            if (!voucher.createdAt) voucher.createdAt = new Date().toISOString();
+                            
+                            validVouchers.push(voucher);
+                        } else {
+                            invalidCount++;
+                        }
+                    }
+                    
+                    if (invalidCount > 0) {
+                        console.warn(`Loaded ${validVouchers.length} valid vouchers, ${invalidCount} invalid vouchers were filtered out`);
+                        
+                        // Save the cleaned data back to localStorage
+                        localStorage.setItem('vouchers', JSON.stringify(validVouchers));
+                    }
+                    
+                    return validVouchers;
+                } catch (error) {
+                    console.error('Error loading vouchers:', error);
+                    // Return empty array but log the error
+                    return [];
+                }
+            }
+            
+            // Validate voucher data before saving
+            validateVoucher(voucher) {
+                // Check if voucher has required properties
+                if (!voucher.id || !voucher.code) {
+                    return false;
+                }
+                
+                // Validate code format
+                if (typeof voucher.code !== 'string' || voucher.code.trim() === '') {
+                    return false;
+                }
+                
+                // Validate status
+                const validStatuses = ['available', 'used'];
+                if (!validStatuses.includes(voucher.status)) {
+                    voucher.status = 'available'; // Default to available if invalid
+                }
+                
+                // Validate dates
+                if (voucher.createdAt && isNaN(Date.parse(voucher.createdAt))) {
+                    voucher.createdAt = new Date().toISOString();
+                }
+                if (voucher.updatedAt && isNaN(Date.parse(voucher.updatedAt))) {
+                    voucher.updatedAt = new Date().toISOString();
+                }
+                
+                return true;
+            }
+            
+            // Save vouchers to localStorage with validation
+            saveVouchers() {
+                try {
+                    // Validate all vouchers before saving
+                    const validVouchers = this.vouchers.filter(voucher => this.validateVoucher(voucher));
+                    
+                    // Check if any vouchers were filtered out
+                    if (validVouchers.length !== this.vouchers.length) {
+                        const removedCount = this.vouchers.length - validVouchers.length;
+                        console.warn(`Warning: ${removedCount} invalid voucher(s) were removed during validation`);
+                        this.vouchers = validVouchers;
+                    }
+                    
+                    localStorage.setItem('vouchers', JSON.stringify(this.vouchers));
+                    return true;
+                } catch (error) {
+                    console.error('Error saving vouchers:', error);
+                    this.showMessage('Failed to save data', 'error');
+                    return false;
+                }
+            }
+            
+            // Add vouchers from file
+            addVouchers(codes) {
+                let addedCount = 0;
+                let skippedCount = 0;
+                
+                codes.forEach(code => {
+                    code = code.toString().trim();
+                    if (!code) return;
+                    
+                    // Check if voucher already exists (case-insensitive comparison)
+                    const exists = this.vouchers.some(voucher => voucher.code.toUpperCase() === code.toUpperCase());
+                    if (!exists) {
+                        this.vouchers.push({
+                            id: this.generateId(),
+                            code: code,
+                            status: 'available',
+                            createdAt: new Date().toISOString(),
+                            updatedAt: new Date().toISOString()
+                        });
+                        addedCount++;
+                    } else {
+                        skippedCount++;
+                    }
+                });
+                
+                if (addedCount > 0) {
+                    this.saveVouchers();
+                    this.renderVouchers();
+                    this.updateStats();
+                    this.updateButtonStates();
+                    this.showMessage(`✅ Added ${addedCount} new voucher${addedCount !== 1 ? 's' : ''}`, 'success');
+                } else if (skippedCount > 0) {
+                    this.showMessage(`ℹ️ No new vouchers added (${skippedCount} duplicate${skippedCount !== 1 ? 's' : ''} skipped)`, 'info');
+                } else if (codes.length > 0) {
+                    this.showMessage('ℹ️ No vouchers to add', 'info');
+                }
+                
+                return addedCount;
+            }
+            
+            // Generate unique ID
+            generateId() {
+                return Date.now().toString(36) + Math.random().toString(36).substr(2);
+            }
+            
+            // Toggle voucher status
+            toggleVoucher(id) {
+                const voucher = this.vouchers.find(v => v.id === id);
+                if (!voucher) {
+                    console.error('Voucher not found for ID:', id);
+                    return;
+                }
+                
+                // Store previous status for message
+                const previousStatus = voucher.status;
+                
+                // Toggle status
+                voucher.status = voucher.status === 'available' ? 'used' : 'available';
+                voucher.updatedAt = new Date().toISOString();
+                
+                // Validate the updated voucher
+                if (!this.validateVoucher(voucher)) {
+                    console.error('Invalid voucher after status toggle, reverting changes');
+                    voucher.status = previousStatus; // Revert to previous status
+                    this.showMessage('Error: Could not update voucher status', 'error');
+                    return;
+                }
+                
+                this.saveVouchers();
+                this.renderVouchers();
+                this.updateStats();
+                this.updateButtonStates();
+                
+                const statusText = voucher.status === 'available' ? 'available' : 'used';
+                this.showMessage(`Voucher marked as ${statusText}`, 'success');
+            }
+            
+            // Clear all vouchers
+            clearAllVouchers() {
+                if (this.vouchers.length === 0) {
+                    this.showMessage('No vouchers to clear', 'info');
+                    return;
+                }
+                
+                const totalVouchers = this.vouchers.length;
+                const availableCount = this.vouchers.filter(v => v.status === 'available').length;
+                const usedCount = this.vouchers.filter(v => v.status === 'used').length;
+                
+                // Enhanced safety confirmation with multiple steps
+                const step1 = confirm(
+                    `⚠️ DANGER ZONE - DELETE ALL VOUCHERS\n\n` +
+                    `You are about to permanently delete ALL vouchers!\n\n` +
+                    `📊 Current Statistics:\n` +
+                    `• Total vouchers: ${totalVouchers}\n` +
+                    `• Available: ${availableCount}\n` +
+                    `• Used: ${usedCount}\n\n` +
+                    `This action CANNOT be undone.\n\n` +
+                    `Click OK to proceed to final confirmation.`
+                );
+                
+                if (!step1) return;
+                
+                const step2 = prompt(
+                    `FINAL CONFIRMATION\n\n` +
+                    `Type exactly: DELETE ALL\n` +
+                    `(This is your last chance to cancel)`
+                );
+                
+                if (step2 && step2.trim().toUpperCase() === 'DELETE ALL') {
+                    this.vouchers = [];
+                    this.saveVouchers();
+                    this.renderVouchers();
+                    this.updateStats();
+                    this.updateButtonStates();
+                    this.showMessage('✅ All vouchers have been permanently deleted', 'success');
+                } else if (step2 !== null) {
+                    this.showMessage('Operation cancelled - confirmation text did not match', 'info');
+                }
+            }
+            
+            // Clean up used vouchers only
+            cleanUsedVouchers() {
+                const usedVouchers = this.vouchers.filter(v => v.status === 'used');
+                
+                if (usedVouchers.length === 0) {
+                    this.showMessage('No used vouchers to clean', 'info');
+                    return;
+                }
+                
+                const availableCount = this.vouchers.filter(v => v.status === 'available').length;
+                const totalBefore = this.vouchers.length;
+                const totalAfter = availableCount;
+                
+                const confirmation = confirm(
+                    `🧹 Clean Used Vouchers\n\n` +
+                    `This will permanently remove ${usedVouchers.length} used voucher${usedVouchers.length !== 1 ? 's' : ''}.\n\n` +
+                    `✅ Available vouchers (${availableCount}) will be preserved.\n\n` +
+                    `📊 Summary:\n` +
+                    `• Before: ${totalBefore} vouchers\n` +
+                    `• After: ${totalAfter} vouchers\n` +
+                    `• Removed: ${usedVouchers.length} used vouchers\n\n` +
+                    `This action cannot be undone. Continue?`
+                );
+                
+                if (confirmation) {
+                    // Keep only available vouchers
+                    const removedCount = usedVouchers.length;
+                    this.vouchers = this.vouchers.filter(v => v.status === 'available');
+                    this.saveVouchers();
+                    this.renderVouchers();
+                    this.updateStats();
+                    this.updateButtonStates();
+                    
+                    // Show detailed success message
+                    this.showMessage(
+                        `✅ Clean Complete!\n` +
+                        `Removed ${removedCount} used voucher${removedCount !== 1 ? 's' : ''}\n` +
+                        `${availableCount} available voucher${availableCount !== 1 ? 's' : ''} preserved`, 
+                        'success'
+                    );
+                }
+            }
+            
+            // Export vouchers to CSV
+            exportVouchers() {
+                if (this.vouchers.length === 0) {
+                    this.showMessage('No vouchers to export', 'info');
+                    return;
+                }
+                
+                // Filter valid vouchers for export
+                const validVouchers = this.vouchers.filter(voucher => this.validateVoucher(voucher));
+                
+                if (validVouchers.length === 0) {
+                    this.showMessage('No valid vouchers to export', 'info');
+                    return;
+                }
+                
+                const csvContent = [
+                    ['Code', 'Status', 'Created', 'Last Updated'],
+                    ...validVouchers.map(voucher => [
+                        voucher.code,
+                        voucher.status,
+                        voucher.createdAt ? new Date(voucher.createdAt).toLocaleString() : '',
+                        voucher.updatedAt ? new Date(voucher.updatedAt).toLocaleString() : ''
+                    ])
+                ].map(row => row.join(',')).join('\n');
+                
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `vouchers_${new Date().toISOString().split('T')[0]}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+                
+                this.showMessage(`Exported ${validVouchers.length} voucher${validVouchers.length !== 1 ? 's' : ''} successfully`, 'success');
+            }
+            
+            // Create a backup of all voucher data as JSON
+            backupVouchers() {
+                if (this.vouchers.length === 0) {
+                    this.showMessage('No vouchers to backup', 'info');
+                    return;
+                }
+                
+                // Filter valid vouchers for backup
+                const validVouchers = this.vouchers.filter(voucher => this.validateVoucher(voucher));
+                
+                if (validVouchers.length === 0) {
+                    this.showMessage('No valid vouchers to backup', 'info');
+                    return;
+                }
+                
+                const backupData = {
+                    version: '1.0',
+                    timestamp: new Date().toISOString(),
+                    vouchers: validVouchers
+                };
+                
+                const jsonContent = JSON.stringify(backupData, null, 2);
+                const blob = new Blob([jsonContent], { type: 'application/json' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `vouchers_backup_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+                
+                this.showMessage(`Backup created with ${validVouchers.length} voucher${validVouchers.length !== 1 ? 's' : ''}`, 'success');
+            }
+            
+            // Restore vouchers from a JSON backup file
+            async restoreVouchers(file) {
+                if (!file) {
+                    this.showMessage('No backup file selected', 'error');
+                    return;
+                }
+                
+                try {
+                    const content = await file.text();
+                    const backupData = JSON.parse(content);
+                    
+                    if (!backupData.version || !backupData.vouchers) {
+                        this.showMessage('Invalid backup file format', 'error');
+                        return;
+                    }
+                    
+                    if (!Array.isArray(backupData.vouchers)) {
+                        this.showMessage('Invalid backup data format', 'error');
+                        return;
+                    }
+                    
+                    // Validate and filter vouchers from backup
+                    const validRestoredVouchers = [];
+                    let invalidCount = 0;
+                    
+                    for (const voucher of backupData.vouchers) {
+                        if (this.validateVoucher(voucher)) {
+                            // Ensure unique IDs to prevent conflicts
+                            const newId = this.generateId();
+                            validRestoredVouchers.push({
+                                ...voucher,
+                                id: newId
+                            });
+                        } else {
+                            invalidCount++;
+                        }
+                    }
+                    
+                    if (validRestoredVouchers.length === 0) {
+                        this.showMessage('No valid vouchers found in backup', 'info');
+                        return;
+                    }
+                    
+                    // Confirm restoration
+                    const confirmRestore = confirm(
+                        `Restore ${validRestoredVouchers.length} voucher${validRestoredVouchers.length !== 1 ? 's' : ''} from backup?\n\n` +
+                        `This will add the vouchers to your existing collection.\n\n` +
+                        `Invalid vouchers in backup (${invalidCount}): Will be skipped.`
+                    );
+                    
+                    if (confirmRestore) {
+                        // Add restored vouchers to existing ones (avoid duplicates)
+                        let addedCount = 0;
+                        
+                        for (const voucher of validRestoredVouchers) {
+                            // Check if voucher already exists (by code)
+                            const exists = this.vouchers.some(v => v.code.toUpperCase() === voucher.code.toUpperCase());
+                            if (!exists) {
+                                this.vouchers.push(voucher);
+                                addedCount++;
+                            }
+                        }
+                        
+                        this.saveVouchers();
+                        this.renderVouchers();
+                        this.updateStats();
+                        this.updateButtonStates();
+                        
+                        this.showMessage(
+                            `Restored ${addedCount} new voucher${addedCount !== 1 ? 's' : ''} from backup. ` +
+                            `${validRestoredVouchers.length - addedCount} duplicate${(validRestoredVouchers.length - addedCount) !== 1 ? 's' : ''} skipped.`,
+                            'success'
+                        );
+                    }
+                } catch (error) {
+                    console.error('Error restoring backup:', error);
+                    this.showMessage('Error restoring backup: ' + error.message, 'error');
+                }
+            }
+            
+            // Import vouchers from file
+            async importFromFile(file) {
+                if (!file) {
+                    this.showMessage('No file selected', 'error');
+                    return;
+                }
+                
+                // Show loading state
+                const uploadBtn = document.querySelector('.upload-btn');
+                const originalHTML = uploadBtn.innerHTML;
+                uploadBtn.innerHTML = '<span class="loading"></span>Processing...';
+                uploadBtn.disabled = true;
+                
+                try {
+                    const fileExtension = file.name.split('.').pop().toLowerCase();
+                    let codes = [];
+                    
+                    if (fileExtension === 'pdf') {
+                        codes = await this.handlePDF(file);
+                    } else if (fileExtension === 'txt') {
+                        codes = await this.handleTXT(file);
+                    } else if (fileExtension === 'csv') {
+                        codes = await this.handleCSV(file);
+                    } else {
+                        throw new Error('Unsupported file type. Please use PDF, TXT, or CSV.');
+                    }
+                    
+                    if (codes.length > 0) {
+                        const added = this.addVouchers(codes);
+                        // Success message is handled in addVouchers method
+                    } else {
+                        this.showMessage('No valid voucher codes found in file', 'info');
+                    }
+                } catch (error) {
+                    console.error('Error processing file:', error);
+                    this.showMessage('Error processing file: ' + error.message, 'error');
+                } finally {
+                    // Reset button
+                    uploadBtn.innerHTML = originalHTML;
+                    uploadBtn.disabled = false;
+                }
+            }
+            
+            // Handle PDF file
+            async handlePDF(file) {
+                try {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+                    
+                    let fullText = '';
+                    
+                    for (let i = 1; i <= pdf.numPages; i++) {
+                        const page = await pdf.getPage(i);
+                        const textContent = await page.getTextContent();
+                        const pageText = textContent.items.map(item => item.str).join(' ');
+                        fullText += pageText + '\n';
+                    }
+                    
+                    return this.extractVoucherCodes(fullText);
+                } catch (error) {
+                    throw new Error('Error reading PDF: ' + error.message);
+                }
+            }
+            
+            // Handle TXT file
+            async handleTXT(file) {
+                try {
+                    const text = await file.text();
+                    return this.extractVoucherCodes(text);
+                } catch (error) {
+                    throw new Error('Error reading TXT file: ' + error.message);
+                }
+            }
+            
+            // Handle CSV file
+            async handleCSV(file) {
+                try {
+                    const text = await file.text();
+                    const lines = text.split('\n').filter(line => line.trim() !== '');
+                    
+                    if (lines.length === 0) {
+                        return [];
+                    }
+                    
+                    const codes = [];
+                    
+                    // Check if first line is header
+                    const firstLine = lines[0].toLowerCase();
+                    const hasHeader = firstLine.includes('voucher') || firstLine.includes('code') || firstLine.includes('id');
+                    
+                    const startIndex = hasHeader ? 1 : 0;
+                    
+                    for (let i = startIndex; i < lines.length; i++) {
+                        const line = lines[i].trim();
+                        if (!line) continue;
+                        
+                        // Split by comma and look for voucher codes
+                        const parts = line.split(',').map(part => part.trim());
+                        
+                        // Look for voucher codes in each part
+                        parts.forEach(part => {
+                            const extractedCodes = this.extractVoucherCodes(part);
+                            codes.push(...extractedCodes);
+                        });
+                    }
+                    
+                    return codes;
+                } catch (error) {
+                    throw new Error('Error reading CSV file: ' + error.message);
+                }
+            }
+            
+            // Extract voucher codes from text
+            extractVoucherCodes(text) {
+                const codes = [];
+                
+                // Look for various voucher code patterns
+                const patterns = [
+                    /\b([A-Z0-9]{6,})\b/gi, // 6+ character alphanumeric codes
+                    /\b(NDO[A-Z0-9]{3,})\b/gi, // Codes starting with NDO
+                    /\b(VOUCHER|CODE)[\s\-_:]*([A-Z0-9]{4,})\b/gi, // VOUCHER/CODE followed by alphanumeric
+                    /\b([A-Z]{2,}[0-9]{2,}|[0-9]{2,}[A-Z]{2,})\b/gi, // Mixed letter/number combinations
+                    /\b(\d{5,}\w?)\b/gi, // Numbers with possible trailing character (like 23453x pattern)
+                ];
+                
+                patterns.forEach(pattern => {
+                    let match;
+                    while ((match = pattern.exec(text)) !== null) {
+                        const code = match[0].toUpperCase().trim();
+                        if (code && !codes.includes(code)) {
+                            codes.push(code);
+                        }
+                    }
+                });
+                
+                return codes;
+            }
+            
+            // Filter vouchers
+            filterVouchers() {
+                if (this.currentFilter === 'all') {
+                    return this.vouchers;
+                }
+                return this.vouchers.filter(voucher => voucher.status === this.currentFilter);
+            }
+            
+            // Search vouchers
+            searchVouchers(query) {
+                const filtered = this.filterVouchers();
+                if (!query) return filtered;
+                
+                const searchTerm = query.toLowerCase();
+                return filtered.filter(voucher => 
+                    voucher.code.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            // Render vouchers to grid
+            renderVouchers() {
+                const grid = document.getElementById('voucherGrid');
+                const searchQuery = document.getElementById('searchInput')?.value || '';
+                const vouchersToShow = this.searchVouchers(searchQuery);
+                
+                // Update button states
+                this.updateButtonStates();
+                
+                if (vouchersToShow.length === 0) {
+                    grid.innerHTML = `
+                        <div class="empty-state">
+                            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="9" y1="15" x2="15" y2="15"></line>
+                            </svg>
+                            <p>${searchQuery ? 'No matching vouchers found' : 'No vouchers loaded'}</p>
+                            <p class="hint">${searchQuery ? 'Try a different search term' : 'Upload a file to begin tracking'}</p>
+                        </div>
+                    `;
+                    document.getElementById('actionButtons').style.display = 'none';
+                } else {
+                    grid.innerHTML = vouchersToShow.map(voucher => `
+                        <div class="voucher-card ${voucher.status}" data-id="${voucher.id}">
+                            <div class="voucher-code">${this.escapeHtml(voucher.code)}</div>
+                            <div class="voucher-status ${voucher.status}">${voucher.status}</div>
+                        </div>
+                    `).join('');
+                    
+                    // Add click listeners to vouchers
+                    document.querySelectorAll('.voucher-card').forEach(card => {
+                        card.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            const id = card.getAttribute('data-id');
+                            this.toggleVoucher(id);
+                        });
+                    });
+                    
+                    document.getElementById('actionButtons').style.display = 'flex';
+                }
+                
+                // Show controls if there are vouchers
+                document.getElementById('controls').style.display = this.vouchers.length > 0 ? 'block' : 'none';
+            }
+            
+            // Update statistics
+            updateStats() {
+                const total = this.vouchers.length;
+                const available = this.vouchers.filter(v => v.status === 'available').length;
+                const used = this.vouchers.filter(v => v.status === 'used').length;
+                
+                document.getElementById('totalImported').textContent = total;
+                document.getElementById('totalAvailable').textContent = available;
+                document.getElementById('totalUsed').textContent = used;
+            }
+            
+            // Update button states based on voucher counts
+            updateButtonStates() {
+                const cleanUsedBtn = document.getElementById('cleanUsedBtn');
+                const resetBtn = document.getElementById('resetBtn');
+                
+                const usedCount = this.vouchers.filter(v => v.status === 'used').length;
+                const totalCount = this.vouchers.length;
+                
+                // Disable clean used button if no used vouchers
+                if (cleanUsedBtn) {
+                    if (usedCount === 0) {
+                        cleanUsedBtn.disabled = true;
+                        cleanUsedBtn.style.opacity = '0.5';
+                        cleanUsedBtn.title = 'No used vouchers to clean';
+                    } else {
+                        cleanUsedBtn.disabled = false;
+                        cleanUsedBtn.style.opacity = '1';
+                        cleanUsedBtn.title = `Clean ${usedCount} used voucher${usedCount !== 1 ? 's' : ''}`;
+                    }
+                }
+                
+                // Disable reset button if no vouchers
+                if (resetBtn) {
+                    if (totalCount === 0) {
+                        resetBtn.disabled = true;
+                        resetBtn.style.opacity = '0.5';
+                        resetBtn.title = 'No vouchers to reset';
+                    } else {
+                        resetBtn.disabled = false;
+                        resetBtn.style.opacity = '1';
+                        resetBtn.title = `Reset all ${totalCount} vouchers`;
+                    }
+                }
+            }
+            
+            // Escape HTML to prevent XSS
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+            
+            // Detect device type and show info
+            detectDevice() {
+                const deviceInfo = document.getElementById('deviceInfo');
+                const userAgent = navigator.userAgent.toLowerCase();
+                
+                let deviceType = 'Desktop';
+                if (/mobile|android|iphone|ipad|iemobile/i.test(userAgent)) {
+                    deviceType = 'Mobile';
+                } else if (/tablet|ipad/i.test(userAgent)) {
+                    deviceType = 'Tablet';
+                }
+                
+                const screenWidth = window.innerWidth;
+                const screenHeight = window.innerHeight;
+                
+                deviceInfo.textContent = `Device: ${deviceType} • Screen: ${screenWidth}×${screenHeight}`;
+            }
+            
+            // Setup event listeners
+            setupEventListeners() {
+                const fileInput = document.getElementById('fileInput');
+                const resetBtn = document.getElementById('resetBtn');
+                const exportBtn = document.getElementById('exportBtn');
+                const cleanUsedBtn = document.getElementById('cleanUsedBtn');
+                const searchInput = document.getElementById('searchInput');
+                const filterButtons = document.querySelectorAll('.filter-btn');
+                
+                // File input handling
+                fileInput.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        this.importFromFile(file);
+                    }
+                });
+                
+                // Reset button
+                resetBtn.addEventListener('click', () => {
+                    this.clearAllVouchers();
+                });
+                
+                // Auto-process files when dropped - add event listener to existing uploadSection
+                uploadSection.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadSection.style.borderColor = '#FFD700';
+                    uploadSection.style.backgroundColor = '#1a1a1a';
+                    
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        fileInput.files = files;
+                        this.importFromFile(files[0]);
+                    }
+                });
+                
+                // Export button
+                exportBtn.addEventListener('click', () => {
+                    this.exportVouchers();
+                });
+                
+                // Clean used vouchers button
+                cleanUsedBtn.addEventListener('click', () => {
+                    this.cleanUsedVouchers();
+                });
+                
+                // Backup and restore functionality
+                // This can be extended with actual backup buttons if needed
+                
+                // Search input
+                if (searchInput) {
+                    let searchTimeout;
+                    searchInput.addEventListener('input', (e) => {
+                        clearTimeout(searchTimeout);
+                        searchTimeout = setTimeout(() => {
+                            this.renderVouchers();
+                        }, 300);
+                    });
+                }
+                
+                // Filter buttons
+                filterButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        // Remove active class from all buttons
+                        filterButtons.forEach(btn => btn.classList.remove('active'));
+                        // Add active class to clicked button
+                        e.target.classList.add('active');
+                        // Set current filter
+                        this.currentFilter = e.target.getAttribute('data-filter');
+                        // Re-render vouchers
+                        this.renderVouchers();
+                    });
+                });
+                
+                // Drag and drop support
+                const uploadSection = document.querySelector('.upload-section');
+                
+                uploadSection.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadSection.style.borderColor = '#FFD700';
+                    uploadSection.style.backgroundColor = 'rgba(26, 26, 26, 0.9)';
+                });
+                
+                uploadSection.addEventListener('dragleave', () => {
+                    uploadSection.style.borderColor = '#FFD700';
+                    uploadSection.style.backgroundColor = '#1a1a1a';
+                });
+                
+                uploadSection.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadSection.style.borderColor = '#FFD700';
+                    uploadSection.style.backgroundColor = '#1a1a1a';
+                    
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        fileInput.files = files;
+                        this.importFromFile(files[0]);
+                    }
+                });
+                
+                // Window resize for device detection
+                window.addEventListener('resize', () => {
+                    this.detectDevice();
+                });
+            }
+            
+            // Show message notification
+            showMessage(text, type = 'success') {
+                // Remove any existing messages
+                const existingMessages = document.querySelectorAll('.message');
+                existingMessages.forEach(msg => msg.remove());
+                
+                // Create new message
+                const message = document.createElement('div');
+                message.className = `message ${type}`;
+                message.textContent = text;
+                
+                document.body.appendChild(message);
+                
+                // Show message
+                setTimeout(() => {
+                    message.classList.add('show');
+                }, 10);
+                
+                // Hide message after delay
+                setTimeout(() => {
+                    message.classList.remove('show');
+                    setTimeout(() => {
+                        if (message.parentNode) {
+                            message.parentNode.removeChild(message);
+                        }
+                    }, 300);
+                }, 3000);
+            }
+        }
+
+        // Initialize app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            window.voucherTracker = new UniversalVoucherTracker();
+        });
+
+        // Prevent accidental back navigation on mobile
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].clientX;
+            const touchEndY = e.changedTouches[0].clientY;
+            const diffX = touchStartX - touchEndX;
+            const diffY = touchStartY - touchEndY;
+            
+            // Only prevent back if swipe is horizontal and significant
+            if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 100) {
+                if (diffX > 0 && window.scrollX === 0) {
+                    e.preventDefault();
+                }
+            }
+        }, { passive: false });
+    </script>
+    <script>
+        // Register service worker if supported
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch(registrationError => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

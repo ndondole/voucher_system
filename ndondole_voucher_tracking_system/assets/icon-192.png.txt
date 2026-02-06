@@ -1,0 +1,3 @@
+This is a placeholder for the icon file.
+Please replace this with a 192x192 PNG image with the name "icon-192.png".
+Use a purple background (#667eea) with "NV" text in white.
